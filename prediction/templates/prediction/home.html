@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CropAI | AI-Powered Disease Detection</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-bg: #FFFFFF;
+            --accent-forest: #1a7a3c;
+            --accent-lime: #4CAF50;
+            --text-dark: #1a1a1a;
+            --text-gray: #666666;
+            --text-light: #999999;
+            --glass-bg: rgba(255, 255, 255, 0.7);
+            --card-shadow: 0 8px 32px rgba(0,0,0,0.08);
+            --border-radius: 16px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--primary-bg);
+            color: var(--text-dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+        }
+
+        /* --- Navbar --- */
+        nav {
+            position: sticky;
+            top: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.2rem 8%;
+            z-index: 1000;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+            color: var(--accent-forest);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-dark);
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: var(--transition);
+        }
+
+        .nav-links a:hover {
+            color: var(--accent-forest);
+        }
+
+        .nav-cta {
+            background: var(--accent-forest);
+            color: white;
+            padding: 0.6rem 1.5rem;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: var(--transition);
+            border: 2px solid var(--accent-forest);
+        }
+
+        .nav-cta:hover {
+            background: transparent;
+            color: var(--accent-forest);
+            transform: translateY(-2px);
+        }
+
+        /* --- Hero Section --- */
+        .hero {
+            position: relative;
+            padding: 8rem 8% 4rem;
+            display: flex;
+            align-items: center;
+            min-height: 80vh;
+            overflow: hidden;
+        }
+
+        .hero-content {
+            flex: 1;
+            z-index: 2;
+            max-width: 650px;
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            line-height: 1.1;
+            color: var(--text-dark);
+            margin-bottom: 1.5rem;
+            animation: slideUp 0.8s ease-out;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--text-gray);
+            margin-bottom: 2.5rem;
+            animation: slideUp 1s ease-out;
+        }
+
+        .hero-btns {
+            display: flex;
+            gap: 1.2rem;
+            animation: slideUp 1.2s ease-out;
+        }
+
+        .btn-primary {
+            background: var(--accent-forest);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 20px rgba(26, 122, 60, 0.2);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--accent-forest);
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+            border: 2px solid var(--accent-forest);
+            transition: var(--transition);
+        }
+
+        .btn-outline:hover {
+            background: var(--accent-forest);
+            color: white;
+        }
+
+        .hero-bg-blob {
+            position: absolute;
+            top: -200px;
+            right: -200px;
+            width: 800px;
+            height: 800px;
+            background: radial-gradient(circle, rgba(76, 175, 80, 0.08) 0%, rgba(255, 255, 255, 0) 70%);
+            border-radius: 50%;
+            z-index: 1;
+        }
+
+        .hero-leaf {
+            position: absolute;
+            right: 5%;
+            top: 20%;
+            font-size: 15rem;
+            color: rgba(76, 175, 80, 0.05);
+            transform: rotate(15deg);
+            z-index: 1;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        /* --- Main Content --- */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
+        }
+
+        /* --- Upload Section --- */
+        .upload-section {
+            text-align: center;
+            margin-bottom: 5rem;
+            scroll-margin-top: 100px;
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: var(--border-radius);
+            box-shadow: var(--card-shadow);
+            padding: 3rem;
+        }
+
+        .drop-zone {
+            border: 2px dashed var(--accent-lime);
+            border-radius: var(--border-radius);
+            padding: 4rem 2rem;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            background: rgba(76, 175, 80, 0.01);
+        }
+
+        .drop-zone:hover {
+            background: rgba(76, 175, 80, 0.04);
+            border-color: var(--accent-forest);
+        }
+
+        .drop-zone i {
+            font-size: 4rem;
+            color: var(--accent-lime);
+            margin-bottom: 1.5rem;
+        }
+
+        .drop-zone h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .drop-zone p {
+            color: var(--text-gray);
+            margin-bottom: 1rem;
+        }
+
+        .format-badge {
+            background: #f1f8e9;
+            color: var(--accent-forest);
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        #imageInput { display: none; }
+
+        .preview-container {
+            margin-top: 2rem;
+            display: none;
+        }
+
+        #preview {
+            max-width: 300px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        /* --- Loader --- */
+        .loader {
+            display: none;
+            margin: 2rem auto;
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(76, 175, 80, 0.1);
+            border-top: 4px solid var(--accent-forest);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        /* --- Result Section --- */
+        .result-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            margin-top: 4rem;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @media (max-width: 900px) {
+            .result-section { grid-template-columns: 1fr; }
+            .hero h1 { font-size: 2.8rem; }
+        }
+
+        .result-image-box {
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+        }
+
+        .result-image-box img {
+            width: 100%;
+            display: block;
+        }
+
+        .result-data {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0.5rem 1.2rem;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            width: fit-content;
+        }
+
+        .status-healthy { background: #e8f5e9; color: #2e7d32; }
+        .status-diseased { background: #ffebee; color: #c62828; }
+
+        .result-title {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--accent-forest);
+        }
+
+        .plant-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.2rem;
+            color: var(--text-gray);
+            margin-bottom: 1rem;
+        }
+
+        .confidence-area {
+            background: #fdfdfd;
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid #f0f0f0;
+        }
+
+        .confidence-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .gauge-container {
+            width: 100%;
+            height: 12px;
+            background: #eee;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .gauge-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-forest), var(--accent-lime));
+            transition: width 1.5s cubic-bezier(0.1, 0.9, 0.2, 1);
+        }
+
+        .treatment-box {
+            margin-top: 1rem;
+            padding: 1.5rem;
+            background: #fff;
+            border-radius: 12px;
+            border-left: 4px solid var(--accent-lime);
+        }
+
+        /* --- Features --- */
+        .features {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            margin-top: 6rem;
+        }
+
+        @media (max-width: 768px) {
+            .features { grid-template-columns: 1fr; }
+            .nav-links { display: none; }
+        }
+
+        .feature-card {
+            padding: 2.5rem;
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+        }
+
+        .feature-card i {
+            font-size: 2.5rem;
+            color: var(--accent-forest);
+            margin-bottom: 1.5rem;
+        }
+
+        .feature-card h4 {
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-card p {
+            color: var(--text-gray);
+            font-size: 0.95rem;
+        }
+
+        /* --- Footer --- */
+        footer {
+            background: #0B3D20;
+            color: white;
+            padding: 5rem 8% 2rem;
+            margin-top: 8rem;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1.5fr;
+            gap: 4rem;
+            margin-bottom: 4rem;
+        }
+
+        @media (max-width: 900px) {
+            .footer-grid { grid-template-columns: 1fr 1fr; }
+        }
+
+        .footer-logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--accent-lime);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .footer-links h5 {
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .footer-links ul {
+            list-style: none;
+        }
+
+        .footer-links li { margin-bottom: 0.8rem; }
+
+        .footer-links a {
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .footer-links a:hover { color: white; }
+
+        .badge-row {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            margin-top: 1rem;
+        }
+
+        .tech-badge {
+            background: rgba(255,255,255,0.1);
+            padding: 0.4rem 0.8rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding-top: 2rem;
+            text-align: center;
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.5);
+        }
+
+        /* --- Animations --- */
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: rotate(15deg) translateY(0); }
+            50% { transform: rotate(17deg) translateY(-20px); }
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* --- Interactive Progress Bar --- */
+        .progress-container {
+            width: 100%;
+            height: 6px;
+            background: #eee;
+            margin-top: 2rem;
+            display: none;
+            border-radius: 10px;
+            position: relative;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: var(--accent-forest);
+            border-radius: 10px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a href="/" class="logo">
+            <i class="fas fa-leaf"></i>
+            <span>CropAI</span>
+        </a>
+        <ul class="nav-links">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="#how">How It Works</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+        <a href="#upload" class="nav-cta">Try Now</a>
+    </nav>
+
+    <section class="hero" id="home">
+        <div class="hero-bg-blob"></div>
+        <i class="fas fa-leaf hero-leaf"></i>
+        
+        <div class="hero-content">
+            <h1>Detect Crop Disease Instantly with AI</h1>
+            <p>Empower your agricultural productivity with real-time deep learning diagnostics. Protect your harvest from 38+ disease types with a single photo.</p>
+            <div class="hero-btns">
+                <a href="#upload" class="btn-primary">Upload Image</a>
+                <a href="#about" class="btn-outline">Learn More</a>
+            </div>
+        </div>
+    </section>
+
+    <div class="container">
+        
+        <!-- Upload Section -->
+        <section class="upload-section" id="upload">
+            <div class="glass-card">
+                <form id="uploadForm" method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="drop-zone" onclick="document.getElementById('imageInput').click()">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <h3>Drag & Drop your leaf image here</h3>
+                        <p>or click to browse your files</p>
+                        <span class="format-badge">JPG, PNG, JFIF</span>
+                        <input type="file" name="image" id="imageInput" accept="image/*">
+                    </div>
+
+                    <div class="preview-container" id="previewContainer">
+                        <img id="preview" src="" alt="Preview">
+                        <div class="progress-container" id="progressContainer">
+                            <div class="progress-bar" id="progressBar"></div>
+                        </div>
+                        <button type="submit" class="btn-primary" style="margin-top: 2rem; width: 100%; display: block;">🔍 Analyze Now</button>
+                    </div>
+                </form>
+
+                <div class="loader" id="loader"></div>
+            </div>
+        </section>
+
+        <!-- Result Section -->
+        {% if plant %}
+        <section class="result-section" id="results">
+            <div class="result-image-box">
+                <img src="{{ image_url }}" alt="Uploaded Image">
+            </div>
+            <div class="result-data">
+                <div class="status-badge {% if is_healthy %}status-healthy{% else %}status-diseased{% endif %}">
+                    <i class="fas {% if is_healthy %}fa-check-circle{% else %}fa-exclamation-triangle{% endif %}"></i>
+                    {% if is_healthy %}Status: Healthy{% else %}Status: Action Required{% endif %}
+                </div>
+                
+                <h2 class="result-title">{{ disease }}</h2>
+                
+                <div class="plant-info">
+                    <i class="fas fa-seedling"></i>
+                    <span>Plant: <strong>{{ plant }}</strong></span>
+                </div>
+
+                <div class="confidence-area">
+                    <div class="confidence-label">
+                        <span>Confidence Score</span>
+                        <span>{{ confidence }}%</span>
+                    </div>
+                    <div class="gauge-container">
+                        <div class="gauge-fill" style="width: {{ confidence|floatformat:0 }}%"></div>
+                    </div>
+                </div>
+
+                <div class="treatment-box">
+                    <h4><i class="fas fa-info-circle"></i> Insight</h4>
+                    <p style="margin-top: 8px; font-size: 0.95rem; color: var(--text-gray);">
+                        {% if is_healthy %}
+                            No disease detected. Continue your regular maintenance and fertilization schedule to keep the plant healthy.
+                        {% else %}
+                            This plant shows signs of <strong>{{ disease }}</strong>. We recommend consulting focused crop care specialists or applying targeted organic pesticides.
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </section>
+        {% endif %}
+
+        {% if error %}
+        <section class="result-section" style="grid-template-columns: 1fr;">
+             <div class="glass-card" style="border-left: 6px solid #c62828;">
+                <h2 style="color: #c62828;"><i class="fas fa-bug"></i> Something went wrong</h2>
+                <p style="margin-top: 1rem; color: var(--text-gray);">{{ error }}</p>
+                {% if setup_required %}
+                <div class="treatment-box" style="margin-top: 2rem; background: #fff;">
+                    <p>Technician Note: Ensure dependencies are installed via <code>pip install -r requirements.txt</code></p>
+                </div>
+                {% endif %}
+             </div>
+        </section>
+        {% endif %}
+
+        <!-- Features Section -->
+        <section class="features">
+            <div class="glass-card feature-card">
+                <i class="fas fa-bolt"></i>
+                <h4>Instant Results</h4>
+                <p>Advanced inference engine detects anomalies in under 3 seconds using edge-optimized models.</p>
+            </div>
+            <div class="glass-card feature-card">
+                <i class="fas fa-brain"></i>
+                <h4>96% Accuracy</h4>
+                <p>Trained on 54,000+ expert-verified images from global agricultural research datasets.</p>
+            </div>
+            <div class="glass-card feature-card">
+                <i class="fas fa-shield-alt"></i>
+                <h4>Broad Detection</h4>
+                <p>Recognizes 38 distinct disease categories across 14 commercial crop varieties.</p>
+            </div>
+        </section>
+
+    </div>
+
+    <footer>
+        <div class="footer-grid">
+            <div>
+                <div class="footer-logo">
+                    <i class="fas fa-leaf"></i>
+                    <span>CropAI</span>
+                </div>
+                <p style="color: rgba(255,255,255,0.7); margin-bottom: 2rem;">Revolutionizing agriculture through precision AI diagnostics. Made for the future of sustainable farming.</p>
+                <div class="badge-row">
+                    <span class="tech-badge">TensorFlow</span>
+                    <span class="tech-badge">Django</span>
+                    <span class="tech-badge">HuggingFace</span>
+                </div>
+            </div>
+            <div class="footer-links">
+                <h5>Product</h5>
+                <ul>
+                    <li><a href="#">Solutions</a></li>
+                    <li><a href="#">Accuracy Report</a></li>
+                    <li><a href="#">API Documentation</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h5>Company</h5>
+                <ul>
+                    <li><a href="#">About Us</a></li>
+                    <li><a href="#">Contact</a></li>
+                    <li><a href="#">Terms of Service</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h5>Connect</h5>
+                <div style="display: flex; gap: 1rem; font-size: 1.5rem; color: rgba(255,255,255,0.7);">
+                    <i class="fab fa-github"></i>
+                    <i class="fab fa-twitter"></i>
+                    <i class="fab fa-linkedin"></i>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 CropAI - Developed by Muhammad Danish. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        const imageInput = document.getElementById('imageInput');
+        const previewContainer = document.getElementById('previewContainer');
+        const preview = document.getElementById('preview');
+        const uploadForm = document.getElementById('uploadForm');
+        const progressContainer = document.getElementById('progressContainer');
+        const progressBar = document.getElementById('progressBar');
+        const loader = document.getElementById('loader');
+
+        imageInput.addEventListener('change', function(e) {
+            if (this.files && this.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                    previewContainer.style.display = 'block';
+                    // Scroll to preview
+                    previewContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+                reader.readAsDataURL(this.files[0]);
+            }
+        });
+
+        uploadForm.addEventListener('submit', function() {
+            progressContainer.style.display = 'block';
+            loader.style.display = 'block';
+            let width = 0;
+            const interval = setInterval(() => {
+                if (width >= 90) {
+                    clearInterval(interval);
+                } else {
+                    width += 5;
+                    progressBar.style.width = width + '%';
+                }
+            }, 100);
+        });
+
+        // Simple scroll reveal
+        window.addEventListener('scroll', function() {
+            const elements = document.querySelectorAll('.feature-card');
+            elements.forEach(el => {
+                const pos = el.getBoundingClientRect().top;
+                if (pos < window.innerHeight - 100) {
+                    el.style.opacity = '1';
+                    el.style.transform = 'translateY(0)';
+                }
+            });
+        });
+
+        // Initialize features in view
+        document.querySelectorAll('.feature-card').forEach(el => {
+             el.style.transition = 'all 0.8s ease-out';
+        });
+
+        // Auto-scroll to results if they exist
+        {% if plant %}
+        window.onload = () => {
+             document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+        }
+        {% endif %}
+    </script>
+</body>
+</html>
